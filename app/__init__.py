@@ -13,6 +13,7 @@ from __future__ import annotations
 from flask import Flask
 
 from app.errors import register_error_handlers
+from app.routes.admin import bp as admin_bp
 from app.routes.frameworks import bp as frameworks_bp
 from app.routes.health import bp as health_bp
 from app.routes.patterns import bp as patterns_bp
@@ -25,5 +26,6 @@ def create_app() -> Flask:
     app.register_blueprint(health_bp)
     app.register_blueprint(frameworks_bp)
     app.register_blueprint(patterns_bp)
+    app.register_blueprint(admin_bp)
 
     return app
