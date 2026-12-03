@@ -1,0 +1,26 @@
+[project]
+name = "iris-pattern-api"
+version = "0.1.0"
+description = "A small Flask + PostgreSQL API serving Iris's public pattern library. Stores no user entries, by design."
+requires-python = ">=3.12"
+
+# Runtime deps are also pinned in requirements.txt (used by CI + Render).
+dependencies = [
+    "Flask==3.1.0",
+    "psycopg[binary]==3.2.3",
+    "gunicorn==23.0.0",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["app", "tests", "scripts"]
+
+[tool.ruff.lint]
+# A small, sensible rule set: pyflakes (F), pycodestyle (E/W),
+# isort (I), bugbear (B), pyupgrade (UP).
+select = ["E", "W", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
