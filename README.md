@@ -126,5 +126,37 @@ The *why* of this service lives in [`docs/ADRs/`](docs/ADRs/):
 
 ## Deployment
 
-<!-- Filled in Phase 3. -->
-_Deploy target and live URL are added in Phase 3 (see ADR-0004)._
+**Host:** Neon (PostgreSQL, persistent free tier) + Render (free web service),
+defined as code in [`render.yaml`](render.yaml). See
+[`docs/ADRs/ADR-0004-hosting-neon-render.md`](docs/ADRs/ADR-0004-hosting-neon-render.md).
+
+**Live URL:** _pending first deploy_ <!-- fill in once deployed -->
+
+### First deploy (one-time)
+
+1. **Database (Neon):** create a free project at <https://neon.tech>; copy its
+   pooled connection string.
+2. **Load schema + seed** into Neon (run once, from your machine):
+   ```bash
+   export DATABASE_URL="postgresql://…neon…"   # the Neon string
+   python scripts/init_db.py
+   python scripts/seed.py
+   ```
+   (No Python env handy? `psql "$DATABASE_URL" -f schema.sql -f seed.sql` works too.)
+3. **App (Render):** push this repo to GitHub, then in Render choose
+   **New + → Blueprint** and point it at the repo. Render reads `render.yaml`
+   and creates the service.
+4. **Set the two secret env vars** in the Render dashboard:
+   - `DATABASE_URL` → the Neon connection string
+   - `ADMIN_API_TOKEN` → a long random value
+     (`python -c "import secrets; print(secrets.token_urlsafe(32))"`)
+5. Render builds and deploys. Check `https://<your-service>.onrender.com/health`.
+
+### Redeploy
+
+**Push to the default branch — Render auto-deploys it** (`autoDeploy: true` in
+`render.yaml`). Or use **Manual Deploy → Deploy latest commit** in the Render
+dashboard. Schema changes: re-run step 2 against Neon before/with the deploy.
+
+> Render's free web service cold-starts after it has been idle, so the first
+> request after a quiet spell is slow. That is expected on the free tier.

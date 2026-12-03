@@ -1,0 +1,26 @@
+# Render Blueprint (Infrastructure-as-Code) for the Iris Pattern API web service.
+# Database is Neon (separate, persistent free tier) — see ADR-0004.
+#
+# Deploy: in Render, "New +" -> "Blueprint" -> point at this repo. Render reads
+# this file, creates the service, and asks for the two secret env vars below.
+# Secrets are NOT in this file and are never committed.
+
+services:
+  - type: web
+    name: iris-pattern-api
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 2 --timeout 30
+    healthCheckPath: /health
+    autoDeploy: true   # push to the default branch -> Render redeploys
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: FLASK_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false      # set in the Render dashboard to the Neon connection string
+      - key: ADMIN_API_TOKEN
+        sync: false      # set in the Render dashboard to a long random secret
